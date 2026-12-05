@@ -194,3 +194,26 @@ summary:focus-visible{outline:2px solid var(--memory-accent);outline-offset:6px}
 .old-notes{display:flex;flex-direction:column;gap:8px;margin:0 0 22px;font-family:"DM Sans","PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif}.old-notes details>summary{list-style:none}.old-notes details>summary::-webkit-details-marker{display:none}.old-notes .course-card{border:1px solid #e5e5e5;border-radius:6px;background:#fff;overflow:hidden}.old-notes .course-card[open]{border-color:#ccc}.old-notes .card-header{cursor:pointer;padding:10px 14px;display:flex;align-items:center;gap:10px;background:#fff;user-select:none}.old-notes .card-header:hover{background:#f9fafb}.old-notes .chev{color:#777;font-size:9px;display:inline-block;width:10px;text-align:center}.old-notes details[open] .chev{transform:rotate(90deg)}.old-notes .course-title{font-weight:500;font-size:14px;color:#333;flex:1;letter-spacing:.01em}.old-notes .count{font-size:11px;color:#888;background:#f3f4f6;padding:2px 7px;border-radius:4px;letter-spacing:.02em}.old-notes .card-body{border-top:1px solid #e5e5e5}.old-notes .file-list{display:flex;flex-direction:column}.old-notes .file-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:8px 14px 8px 34px;border-bottom:1px solid #f5f5f5}.old-notes .file-row:last-child{border-bottom:none}.old-notes .file-row:hover{background:#fafafa}.old-notes .file-name{font-size:13px;color:#444;letter-spacing:.01em}.old-notes .file-actions{display:flex;gap:12px;flex-shrink:0}.old-notes .res-link{font-size:12px;font-weight:500;padding:1px 0;border-bottom:1px solid transparent}.old-notes .res-link.pdf{color:#b91c1c}.old-notes .res-link.pdf:hover{border-bottom-color:#b91c1c}.old-notes .res-link.xmind{color:#0f766e}.old-notes .res-link.xmind:hover{border-bottom-color:#0f766e}
 @media(max-width:600px){.old-notes .file-row{flex-direction:column;align-items:flex-start;gap:4px}}
 .nowrap{white-space:nowrap}
+
+/* Academic entry points alongside the personal archive. */
+.masthead .quick-nav{visibility:visible;display:flex;align-items:center;gap:25px;margin-left:auto;font-size:12px;letter-spacing:.01em}
+.masthead .site-subtitle{margin-left:24px;margin-right:20px;font-size:12px;color:#71746c}
+.quick-nav a{white-space:nowrap;text-decoration:none;padding:9px 0;border-bottom:1px solid transparent}
+.quick-nav a:hover,.quick-nav a:focus-visible{border-color:currentColor}
+.research-update{font-size:15px;line-height:1.65;border-left:2px solid #a6ae8b;padding:4px 0 4px 20px;margin-top:34px;max-width:52ch}
+.research-update>span{display:block;font-size:10px;letter-spacing:.12em;color:#74776d;margin-bottom:7px}
+.research-update a{display:block;width:fit-content;margin-top:7px;text-underline-offset:4px}
+.selected-work{position:relative;max-width:1050px;margin:0 auto 70px;padding:0 28px}
+.selected-work-heading{display:flex;justify-content:space-between;gap:20px;align-items:baseline;padding-bottom:22px}
+.selected-work-heading h3{font:400 32px/1.2 Georgia,serif;letter-spacing:-.025em}
+.selected-work-heading>a{font-size:12px;text-underline-offset:4px}
+.work-row{display:grid;grid-template-columns:125px minmax(0,1fr) 24px;gap:24px;border-top:1px solid #dddeda;padding:28px 0}
+.work-row-meta{display:flex;align-items:flex-start;flex-direction:column;gap:10px;font-size:11px;color:#676d61;letter-spacing:.04em}
+.work-badge{border:1px solid #d5d9cf;padding:4px 7px;border-radius:3px;font-size:10px;letter-spacing:.03em;color:#535b49}
+.work-badge.oral{background:#e9eddf;border-color:#b8c2a3;color:#35472a;font-weight:600}
+.work-row h4{font:400 22px/1.35 Georgia,serif;letter-spacing:-.015em;margin:0;text-wrap:pretty}
+.work-row h4 a{text-decoration:none}.work-row h4 a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.work-row p{font-size:12px;color:#73766f;line-height:1.5;margin:10px 0 0}
+.work-row-link{text-decoration:none;font-size:22px;align-self:start}
+@media(max-width:1000px){.masthead .site-subtitle{display:none}.masthead .quick-nav{gap:20px}}
+@media(max-width:600px){.masthead .quick-nav{gap:14px;font-size:11px}.masthead .quick-nav a:first-child,.masthead .quick-nav a:nth-child(2){display:none}.identity{font-size:12px}.selected-work{padding:0 22px;margin-bottom:20px}.selected-work-heading h3{font-size:28px}.work-row{grid-template-columns:66px minmax(0,1fr);gap:16px;padding:24px 0}.work-row-link{display:none}.work-row h4{font-size:19px}.work-row-meta{font-size:10px}.research-update{font-size:14px}}
