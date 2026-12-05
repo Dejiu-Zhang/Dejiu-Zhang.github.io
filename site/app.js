@@ -5,7 +5,7 @@ import { RectAreaLightUniformsLib } from './vendor/RectAreaLightUniformsLib.js';
 const $ = (s) => document.querySelector(s);
 const clamp = (x,a,b) => Math.min(b,Math.max(a,x));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-import { profile, items, discArt } from './profile.js?v=research-20261204';
+import { profile, items, discArt } from './profile.js?v=links-20261204';
 import { initializeMotion } from './motion.js?v=research-20261204';
 import { createBookReader } from './book-reader.js?v=research-20261204';
 import { works } from './works.js?v=research-20261204';
