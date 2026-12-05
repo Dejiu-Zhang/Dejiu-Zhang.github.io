@@ -49,9 +49,9 @@ function addResearch() {
  section.innerHTML=`<div class="research-caption"><div class="chapter-label">02 / RESEARCH</div><h2 id="title-research">Research</h2></div>
  <div class="research-playground">
  <svg class="research-thread" aria-hidden="true" preserveAspectRatio="none"></svg>
- <article class="research-topic topic-model"><span class="topic-anchor" aria-hidden="true"></span><h3>Model<br>evaluation</h3><p>Learning from past labels to evaluate new models.</p><a href="https://arxiv.org/abs/2606.29784" target="_blank" rel="noopener noreferrer">HERO · NeurIPS 2026</a></article>
- <article class="research-topic topic-causal"><span class="topic-anchor" aria-hidden="true"></span><h3><span>Causal</span><br>inference</h3><p>How New York City’s congestion charge changed travel.</p><a href="https://www.sciencedirect.com/science/article/abs/pii/S0965856426001072" target="_blank" rel="noopener noreferrer">Congestion pricing</a></article>
- <article class="research-topic topic-health"><span class="topic-anchor" aria-hidden="true"></span><h3>AI for<br>public health</h3><p>Evaluating adolescent digital twins against real-world evidence.</p><a href="./papers/adolescent-digital-twins/">Adolescent digital twins</a></article>
+ <article class="research-topic topic-model"><span class="topic-anchor" aria-hidden="true"></span><h3>Model<br>evaluation</h3><p><span>Learning from past labels to evaluate new models.</span></p><a href="https://arxiv.org/abs/2606.29784" target="_blank" rel="noopener noreferrer">HERO · NeurIPS 2026</a></article>
+ <article class="research-topic topic-causal"><span class="topic-anchor" aria-hidden="true"></span><h3><span>Causal</span><br>inference</h3><p><span>How New York City’s congestion charge changed travel.</span></p><a href="https://www.sciencedirect.com/science/article/abs/pii/S0965856426001072" target="_blank" rel="noopener noreferrer">Congestion pricing</a></article>
+ <article class="research-topic topic-health"><span class="topic-anchor" aria-hidden="true"></span><h3>AI for<br>public health</h3><p><span>Evaluating adolescent digital twins against real-world evidence.</span></p><a href="./papers/adolescent-digital-twins/">Adolescent digital twins</a></article>
  <span class="water-hint" aria-hidden="true">drag me</span>
  </div>
  <div class="research-bottom"><span>01—03</span><button type="button" class="water-reset" hidden>Reset</button><span>Scroll or play</span></div>
