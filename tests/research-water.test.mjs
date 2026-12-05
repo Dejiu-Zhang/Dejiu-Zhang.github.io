@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import {createWater,waterPath} from '../site/research-water.js';
+const points=Array.from({length:60},(_,i)=>({x:i*9,y:50+20*Math.sin(i/5)}));
+const water=createWater(points,[15,45],[30]);
+const original=waterPath(water.nodes);
+water.anchors[0].x=110;water.anchors[0].y=65;water.anchors[0].dragging=true;
+for(let i=0;i<360;i++)water.step(1/120,i/120);
+assert.equal(water.nodes[15].dx,110,'grab point follows pointer');
+assert.ok(water.nodes[19].dx>15,'pull propagates into the neighboring string');
+assert.ok(Math.abs(water.nodes[30].dx)<10,'text tether stays restrained');
+assert.notEqual(waterPath(water.nodes),original);
+water.anchors[0].dragging=false;
+for(let i=0;i<1200;i++)water.step(1/120,3+i/120);
+assert.ok(water.nodes[15].dx>50,'released object remains in its new vicinity');
+for(const a of water.anchors){a.x=a.y=0;}
+for(let i=0;i<2400;i++)water.step(1/120,13+i/120,true);
+assert.ok(Math.max(...water.nodes.map(n=>Math.abs(n.dx)+Math.abs(n.dy)))<.3,'reset settles back to the drawing');
+water.anchors[1].x=-90;water.anchors[1].y=70;water.settleWithoutMotion();
+assert.ok(Math.abs(water.nodes[45].dx+90)<.1,'reduced motion responds directly');
+assert.ok(water.nodes.every(n=>[n.dx,n.dy,n.vx,n.vy].every(Number.isFinite)),'simulation stays finite');
+assert.ok(!waterPath(water.nodes).includes('NaN'));
+console.log('Research water: dragging, propagation, text restraint, release, reset and reduced motion passed.');
