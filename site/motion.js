@@ -3,7 +3,7 @@ const $ = s => document.querySelector(s);
 const clamp = (v,a=0,b=1) => Math.max(a,Math.min(b,v));
 const ease = v => {v=clamp(v);return v*v*(3-2*v);};
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-import {works, coverMarkup} from './works.js?v=research-20261204';
+import {works, coverMarkup} from './works.js?v=twins-20261204';
 import {initializeTimeline} from './timeline.js?v=compact-20260922';
 export function initializeMotion(reader){
  const timelineFrame=initializeTimeline();
@@ -17,8 +17,8 @@ export function initializeMotion(reader){
  const orbit=$('#paper-orbit');
  orbit.setAttribute('aria-label','Rotating publications and projects. Select a book to explore.');
  orbit.innerHTML=`<div class="orbit-cards">${Array.from({length:works.length*2},(_,i)=>{const p=works[i%works.length];return `<button class="paper-cover ${p.color}" data-work="${p.id}" aria-haspopup="dialog" aria-label="Explore ${p.title} — ${p.type}" ${i>=works.length?'aria-hidden="true" tabindex="-1"':''}>${coverMarkup(p)}</button>`;}).join('')}</div><div class="orbit-caption"><h2 id="title-publications">Publications & Projects</h2><p>Papers, ideas & tools</p></div>`;
- const selected = works.filter(p=>['kdd-digital-twins','hero-evaluation','congestion-pricing','nova'].includes(p.id));
- pubs.querySelector('.chapter-content').insertAdjacentHTML('beforeend',`<div class="selected-work"><div class="selected-work-heading"><h3>Selected work</h3><a href="https://scholar.google.com/citations?user=uGJCTdgAAAAJ" target="_blank" rel="noopener">Google Scholar ↗</a></div>${selected.map(p=>`<article class="work-row"><div class="work-row-meta"><span>${p.year==='PROJECT'?'PROJECT':p.year}</span><span class="work-badge ${p.status==='Oral'?'oral':''}">${p.status}</span></div><div><h4><a href="${p.links[0].url}"${p.links[0].url.startsWith('http')?' target="_blank" rel="noopener"':''}>${p.title}</a></h4><p>${p.venue}</p></div><a class="work-row-link" href="${p.links[0].url}"${p.links[0].url.startsWith('http')?' target="_blank" rel="noopener"':''} aria-label="${p.links[0].label}: ${p.title}">↗</a></article>`).join('')}</div>`);
+ const selected = works.filter(p=>['kdd-digital-twins','adolescent-twins-paper','hero-evaluation','congestion-pricing','nova'].includes(p.id));
+ pubs.querySelector('.chapter-content').insertAdjacentHTML('beforeend',`<div class="selected-work"><div class="selected-work-heading"><h3>Selected work</h3><a href="https://scholar.google.com/citations?user=uGJCTdgAAAAJ" target="_blank" rel="noopener">Google Scholar ↗</a></div>${selected.map(p=>`<article class="work-row"><div class="work-row-meta"><span>${p.year==='PROJECT'?'PROJECT':p.year}</span><span class="work-badge ${p.status==='Oral'?'oral':''}">${p.status}</span></div><div><h4><a href="${p.links[0].url}"${p.links[0].url.startsWith('http')?' target="_blank" rel="noopener"':''}>${p.title}</a></h4><p>${p.id==='kdd-digital-twins'?'Conference paper · ':p.id==='adolescent-twins-paper'?'Journal manuscript · ':''}${p.venue}</p></div><a class="work-row-link" href="${p.links[0].url}"${p.links[0].url.startsWith('http')?' target="_blank" rel="noopener"':''} aria-label="${p.links[0].label}: ${p.title}">↗</a></article>`).join('')}</div>`);
  const oldTitle=pubs.querySelector('.chapter-content > h2');if(oldTitle)oldTitle.remove();
  orbit.addEventListener('click',e=>{const card=e.target.closest('[data-work]');if(card)reader.open(card.dataset.work,card);});
  const contact=$('#contact');
