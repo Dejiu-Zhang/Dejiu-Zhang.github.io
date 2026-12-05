@@ -11,7 +11,45 @@ const illustrations = {
   "bird": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M43 94V106M73 94V106\" stroke=\"#7385b0\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M12 66Q-1 43 16 45L32 59C37 18 75 10 95 33C111 52 99 86 77 96C47 110 23 91 12 66Z\" fill=\"#9cb6f6\"/><path d=\"M32 68C44 64 60 45 71 53C88 71 54 98 35 85C27 80 26 74 32 68Z\" fill=\"#7a9ae8\"/><circle cx=\"82\" cy=\"43\" r=\"5\" fill=\"#374365\"/><path d=\"M97 44Q113 37 117 49Q110 61 98 55Z\" fill=\"#ffc182\"/></svg>",
   "mushroom": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M48 58L42 94Q40 112 62 112Q84 111 80 94L72 56Z\" fill=\"#fff0d4\"/><path d=\"M9 63C15 42 35 13 61 12C85 13 106 42 111 62C115 79 87 76 61 74C34 74 7 83 9 63Z\" fill=\"#f47f71\"/><g fill=\"#fff1dd\"><ellipse cx=\"60\" cy=\"34\" rx=\"13\" ry=\"15\"/><ellipse cx=\"31\" cy=\"58\" rx=\"11\" ry=\"12\"/><ellipse cx=\"89\" cy=\"57\" rx=\"11\" ry=\"12\"/></g></svg>"
 };
-const icon = (name, extra = '') => '<span class="research-sticker ' + extra + '" aria-hidden="true">' + illustrations[name] + '</span>';
+const icon = (name, extra = '') => `<span class="research-sticker ${extra}" aria-hidden="true">${illustrations[name]}</span>`;
+
+function animateGarden(section) {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const scenes = [...section.querySelectorAll('.research-art')];
+  let frame = 0, active = false, mouseX = 0, mouseY = 0, x = 0, y = 0;
+  section.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    const box = section.getBoundingClientRect();
+    mouseX = (e.clientX - box.left) / box.width - .5;
+    mouseY = e.clientY / innerHeight - .5;
+  }, {passive:true});
+  section.addEventListener('pointerleave', () => {mouseX = mouseY = 0;});
+  function draw(time) {
+    frame = 0;
+    if (!active || reduced.matches || document.hidden) return;
+    x += (mouseX-x)*.045; y += (mouseY-y)*.045;
+    scenes.forEach((scene, i) => {
+      const rect = scene.getBoundingClientRect();
+      if(rect.bottom < -100 || rect.top > innerHeight+100) return;
+      const travel = Math.max(-1, Math.min(1, (rect.top+rect.height/2-innerHeight/2)/innerHeight));
+      scene.style.setProperty('--drift-x', `${x*(i%2 ? -24:24)}px`);
+      scene.style.setProperty('--drift-y', `${y*15-travel*35}px`);
+      scene.style.setProperty('--turn', `${travel*13}deg`);
+    });
+    frame = requestAnimationFrame(draw);
+  }
+  const start = () => {if(active && !reduced.matches && !document.hidden && !frame) frame=requestAnimationFrame(draw);};
+  new IntersectionObserver(([entry]) => {
+    active = entry.isIntersecting;
+    section.classList.toggle('garden-in-view',active);
+    if(!active){cancelAnimationFrame(frame);frame=0;} else start();
+  }, {rootMargin:'100px'}).observe(section);
+  reduced.addEventListener('change', () => {
+    if(reduced.matches){cancelAnimationFrame(frame);frame=0;scenes.forEach(s=>s.removeAttribute('style'));}else start();
+  });
+  document.addEventListener('visibilitychange',start);
+}
+
 function decorateResearch() {
   const section = document.getElementById('research');
   if (!section) return false;
@@ -26,49 +64,43 @@ function decorateResearch() {
   const intro = document.createElement('div');
   intro.className = 'research-intro';
   heading.before(intro);
-  intro.append(heading, lead);
-  intro.insertAdjacentHTML('beforeend', '<div class="research-intro-art" aria-hidden="true">' + icon('daisy') + icon('bird') + '</div>');
-  const grid = document.createElement('div');
-  grid.className = 'research-cards';
+  intro.append(heading,lead);
+  lead.innerHTML = 'How do we know<br class="research-linebreak"> when an AI model is <span class="research-keep">reliable?</span>';
+  intro.insertAdjacentHTML('beforeend', `<div class="research-art research-intro-art" aria-hidden="true">${icon('daisy','sticker-a')}${icon('bird','sticker-b')}</div>`);
+  const list = document.createElement('div');
+  list.className = 'research-studies';
   const concepts = [
-    {name:'blueflower', theme:'blue', label:'01 / EVALUATE', href:'https://arxiv.org/abs/2606.29784', cta:'Read HERO'},
-    {name:'tulip', theme:'pink', label:'02 / UNDERSTAND', href:'https://www.sciencedirect.com/science/article/abs/pii/S0965856426001072', cta:'Read the congestion pricing paper'},
-    {name:'bunny', theme:'lilac', label:'03 / SIMULATE', href:'./papers/adolescent-digital-twins/', cta:'Explore adolescent digital twins'}
+    {theme:'blue',icons:['blueflower','cat','blossom'],href:'https://arxiv.org/abs/2606.29784',label:'HERO',phrase:'HERO'},
+    {theme:'pink',icons:['tulip','cherries','strawberry'],href:'https://www.sciencedirect.com/science/article/abs/pii/S0965856426001072',label:'New York City’s congestion charge',phrase:'New York City’s congestion charge'},
+    {theme:'lilac',icons:['bunny','mushroom','daisy'],href:'./papers/adolescent-digital-twins/',label:'adolescent digital twins',phrase:'adolescent digital twins'}
   ];
-  entries.forEach((entry, i) => {
-    const concept = concepts[i];
-    entry.classList.add('research-card', 'research-card-' + concept.theme);
+  entries.forEach((entry,i) => {
+    const c=concepts[i];
+    entry.classList.add('research-study',`research-study-${c.theme}`);
     entry.querySelector('.entry-index')?.remove();
-    const body = entry.querySelector('div');
-    body.classList.add('research-card-body');
-    entry.insertAdjacentHTML('afterbegin', '<div class="research-card-top"><span class="research-card-label">' + concept.label + '</span>' + icon(concept.name) + '</div>');
-    const title = body.querySelector('h2');
-    if (title) {
-      const h3 = document.createElement('h3');
-      h3.textContent = title.textContent;
-      title.replaceWith(h3);
+    const body=entry.querySelector('div');body.className='research-study-copy';
+    const title=body.querySelector('h2');
+    const titleBlock=document.createElement('div');titleBlock.className='research-study-heading';
+    titleBlock.innerHTML=`<span class="research-number">0${i+1}</span><h3>${title.textContent}</h3>`;
+    title.remove();
+    const paragraph=body.querySelector('p');
+    // Link the actual project name in the sentence, instead of adding a CTA button.
+    const text=paragraph.textContent, at=text.indexOf(c.phrase);
+    if(at>=0){
+      const a=document.createElement('a');a.href=c.href;a.textContent=c.label;
+      if(c.href.startsWith('https:')){a.target='_blank';a.rel='noopener noreferrer';}
+      paragraph.replaceChildren(document.createTextNode(text.slice(0,at)),a,document.createTextNode(text.slice(at+c.phrase.length)));
     }
-    const action = document.createElement('a');
-    action.className = 'research-paper-link';
-    action.href = concept.href;
-    action.textContent = concept.cta;
-    if (concept.href.startsWith('https:')) { action.target = '_blank'; action.rel = 'noopener noreferrer'; }
-    action.insertAdjacentHTML('beforeend', '<span aria-hidden="true"> ↗</span>');
-    body.append(action);
-    grid.append(entry);
+    const art=document.createElement('div');art.className='research-art research-study-art';art.setAttribute('aria-hidden','true');
+    art.innerHTML=c.icons.map((name,j)=>icon(name,`sticker-${'abc'[j]}`)).join('');
+    entry.prepend(art,titleBlock);
+    list.append(entry);
   });
-  copy.append(grid);
-  const footer = document.createElement('div');
-  footer.className = 'research-garden';
-  footer.setAttribute('aria-hidden','true');
-  footer.innerHTML = Object.keys(illustrations).map(name => icon(name)).join('');
-  copy.append(footer);
+  copy.append(list);
+  animateGarden(section);
   return true;
 }
 if (!decorateResearch()) {
-  const chapters = document.getElementById('chapters');
-  if (chapters) {
-    const observer = new MutationObserver(() => { if (decorateResearch()) observer.disconnect(); });
-    observer.observe(chapters, {childList:true, subtree:true});
-  }
+  const chapters=document.getElementById('chapters');
+  if(chapters){const observer=new MutationObserver(()=>{if(decorateResearch())observer.disconnect();});observer.observe(chapters,{childList:true,subtree:true});}
 }
