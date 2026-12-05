@@ -3,7 +3,7 @@ const $ = s => document.querySelector(s);
 const clamp = (v,a=0,b=1) => Math.max(a,Math.min(b,v));
 const ease = v => {v=clamp(v);return v*v*(3-2*v);};
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-import {works, coverMarkup} from './works.js';
+import {works, coverMarkup} from './works.js?v=research-20261204';
 import {initializeTimeline} from './timeline.js?v=compact-20260922';
 export function initializeMotion(reader){
  const timelineFrame=initializeTimeline();

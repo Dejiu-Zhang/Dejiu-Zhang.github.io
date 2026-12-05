@@ -1,4 +1,4 @@
-import {works, coverMarkup} from './works.js';
+import {works, coverMarkup} from './works.js?v=research-20261204';
 const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n));
 const ease=n=>{n=clamp(n);return n*n*n*(n*(n*6-15)+10);};
 export function createBookReader({stopScroll,startScroll,reduced}){
