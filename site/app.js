@@ -12,7 +12,7 @@ import { createBookReader } from './book-reader.js?v=links-20261214';
 import { works } from './works.js?v=twins-20261204';
 const root=$('#gallery');
 let entered=!document.body.classList.contains('is-loading');
-const opening={progress:entered?1:0,phase:entered?'ready':'loading',start:0};
+const opening={duration:650,progress:entered?1:0,phase:entered?'ready':'loading',start:0};
 const finePointer=matchMedia('(hover:hover) and (pointer:fine)');
 let galleryMouse=null;
 let renderer;
@@ -218,9 +218,9 @@ function endSwipe(){
 root.addEventListener('touchend',endSwipe);root.addEventListener('touchcancel',endSwipe);
 function render(now){
  requestAnimationFrame(render);smoothScroll?.raf(now);if(document.hidden){lastTime=now;return;}const dt=Math.min(.05,(now-lastTime)/1000);lastTime=now;
- if(opening.phase==='unfolding'&&(reduced.matches||now-opening.start>=520||scrollY>0||flight||down)) opening.phase='ready';
+ if(opening.phase==='unfolding'&&(reduced.matches||now-opening.start>=opening.duration||scrollY>0||flight||down)) opening.phase='ready';
  if(opening.phase==='unfolding'){
-  const blend=smooth((now-opening.start)/300);
+  const blend=smooth((now-opening.start)/375);
   opening.progress=opening.from+(1-opening.from)*blend;
  }else if(entered)opening.progress=1;
  const rect=root.getBoundingClientRect(),target=entered?clamp(scrollY/(intro.offsetHeight-height)*span,0,span):0;position+=(target-position)*(reduced.matches?1:1-Math.exp(-dt*9));current=clamp(Math.round(position),0,total-1);root.dataset.activeIndex=current;root.dataset.position=position.toFixed(3);
@@ -229,7 +229,7 @@ function render(now){
  discs.forEach(d=>{const offset=d.index-position,distance=Math.abs(offset),angle=offset*.35;let x=Math.sin(angle)*5.52,y=0,z=2.4-2.4*Math.cos(angle),scale=1-Math.min(distance,2)*.09;if(mobile){const v=new THREE.Vector3(offset*2.3,-Math.min(distance,2.5),-Math.min(distance,2.5)*.5).applyQuaternion(inverseGallery);x=v.x;y=v.y;z=v.z;scale=1.5-Math.min(distance,2.5)*.32;}
   d.group.visible=!(flight&&flight.index===d.index);if(flight){const retreat=flight.kind==='open'?smooth(flight.p):1-smooth(flight.p);x+=(d.index<flight.index?-1:1)*retreat*7;scale*=1-retreat*.85;}
   const presenting=opening.phase!=='ready';
-  const fan=opening.phase==='unfolding'?(reduced.matches?1:smooth((now-opening.start)/520)):(entered?1:0);
+  const fan=opening.phase==='unfolding'?(reduced.matches?1:smooth((now-opening.start)/opening.duration)):(entered?1:0);
   const rise=reduced.matches?1:1-Math.pow(1-clamp(opening.progress,0,1),3);
   const turn=reduced.matches?1:1-Math.pow(1-clamp(opening.progress/.8,0,1),2.4);
   if(presenting){
@@ -239,7 +239,7 @@ function render(now){
     x+=lift.x;y+=lift.y;z+=lift.z;
     scale*=reduced.matches?1:(.32+.48*(1-Math.pow(1-clamp(rise/.5,0,1),2))+.2*fan);
    }else{
-    const spread=opening.phase==='unfolding'?(reduced.matches?1:smooth((now-opening.start-d.index*20)/435)):0;
+    const spread=opening.phase==='unfolding'?(reduced.matches?1:smooth((now-opening.start-d.index*25)/545)):0;
     d.group.visible=spread>0;x*=spread;y*=spread;z=z*spread-.12*(1-spread);
     scale*=spread;
    }
