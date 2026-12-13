@@ -20,23 +20,56 @@
     .load-shell,.load-drum{display:block;will-change:transform}.load-drum span{display:block;height:1em}
     .load-side{position:absolute;top:50%;overflow:hidden;font:12px/1.3 Arial,sans-serif}
     .load-side span{display:block}.load-side-left{left:18px}.load-side-right{right:18px}
-    .load-error{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);width:min(380px,85vw);text-align:center;font:14px/1.5 Arial,sans-serif;pointer-events:auto;background:#ffffff;padding:15px}
-    .load-error[hidden]{display:none}
-    .is-loading .masthead,.is-loading #intro-caption{opacity:0!important}
+    .is-loading #intro-caption{opacity:0!important}
+    .static-site #intro{display:none}
+    .static-site .identity{margin-left:0}
+    .static-site #scene{display:none}
   </style>
+  <noscript><style>#intro{display:none}.masthead .identity{margin-left:0}</style></noscript>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;600&amp;display=swap" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="./vendor/lenis.css">
-  <link rel="stylesheet" href="./style.css?v=links-20261214">
+  <link rel="stylesheet" href="./style.css?v=early-1">
   <link rel="stylesheet" href="./research-illustrated.css?v=water-bird-20261205">
   <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+  <link rel="modulepreload" href="./app.js?v=early-1">
+  <link rel="modulepreload" href="./vendor/three.module.js">
+  <link rel="modulepreload" href="./vendor/three.core.min.js">
+  <link rel="modulepreload" href="./vendor/RectAreaLightTexturesLib.js">
+  <link rel="modulepreload" href="./vendor/RectAreaLightUniformsLib.js">
+  <link rel="modulepreload" href="./motion.js?v=early-1">
+  <link rel="modulepreload" href="./timeline.js?v=early-1">
+  <link rel="modulepreload" href="./memory-notes.js">
+  <link rel="preload" as="image" href="./assets/disc-about.jpg" fetchpriority="high">
+  <link rel="preload" as="image" href="./assets/disc-research.jpg" fetchpriority="high">
+  <link rel="preload" as="image" href="./assets/disc-publications.jpg">
+  <link rel="preload" as="image" href="./assets/disc-memory.jpg">
+  <link rel="preload" as="image" href="./assets/disc-contact.jpg">
+  <!-- Start the full photo set alongside the opening, including offscreen chapters. -->
+  <link rel="preload" as="image" href="./assets/portrait.png" fetchpriority="low">
+  <link rel="preload" as="image" href="./assets/memorial-glade.avif" fetchpriority="low">
+  <link rel="preload" as="image" href="./assets/nankai-friends.jpg" fetchpriority="low">
+  <link rel="preload" as="image" href="./assets/berkeley-2026.jpg" fetchpriority="low">
+  <link rel="preload" as="image" href="./assets/nankai-graduation-2026.jpg" fetchpriority="low">
+  <link rel="preload" as="image" href="./assets/bay-from-tower.avif" fetchpriority="low">
+  <link rel="preload" as="image" href="./assets/campanile-way.avif" fetchpriority="low">
+  <link rel="preload" as="image" href="./assets/wheeler-hall.avif" fetchpriority="low">
+  <link rel="preload" as="image" href="./assets/campanile-clock.avif" fetchpriority="low">
 </head>
-<body id="top" class="is-loading" aria-busy="true">
-<div id="site-loader" data-state="loading" data-progress="1" aria-label="Loading the personal archive">
+<body id="top">
+<script>
+  if (!location.hash || location.hash === '#top') {
+    document.body.classList.add('is-loading');
+    history.scrollRestoration='manual';
+  }
+</script>
+<div id="site-loader" hidden data-state="loading" data-progress="1" aria-label="Loading the personal archive">
   <div class="load-counter" role="progressbar" aria-label="Loading photos and discs" aria-valuemin="0" aria-valuemax="100" aria-valuenow="1"><span class="load-cell"><span class="load-shell"><span class="load-drum"><span>0</span></span></span></span><span class="load-cell"><span class="load-shell"><span class="load-drum"><span>0</span></span></span></span><span class="load-cell"><span class="load-shell"><span class="load-drum"><span>1</span></span></span></span></div>
   <div class="load-side load-side-left" aria-hidden="true"><span>Olivia Zhang</span></div>
   <div class="load-side load-side-right" aria-hidden="true"><span>Personal archive</span></div>
-  <div class="load-error" hidden><p>A photo or part of the page could not load. Please try again.</p><button class="load-retry" onclick="location.reload()">Retry loading</button></div>
 </div>
-<div id="scene" aria-hidden="true"></div><button id="dock-return" aria-label="Return to the disc collection"></button><span id="dock-label" aria-hidden="true">About</span>
+<script>document.getElementById('site-loader').hidden=!document.body.classList.contains('is-loading');</script>
+<div id="scene" aria-hidden="true"></div><button id="dock-return" disabled aria-label="Return to the disc collection"></button><span id="dock-label" aria-hidden="true">About</span>
 <header class="masthead"><a href="#top" class="identity">Olivia Zhang</a><span class="site-subtitle">Biostatistics · UC Berkeley</span><nav class="quick-nav" aria-label="Main navigation"><a href="#about">About</a><a href="#research">Research</a><a href="#publications">Papers</a><a href="./cv.pdf" target="_blank" rel="noopener">CV</a><a href="https://scholar.google.com/citations?user=uGJCTdgAAAAJ" target="_blank" rel="noopener">Scholar</a></nav></header>
 <main>
 <h1 class="sr-only">Olivia (Yueshan) Zhang — Biostatistics at UC Berkeley</h1>
@@ -49,6 +82,6 @@
 <div id="chapters"></div>
 </main>
 <p id="status" class="sr-only" role="status" aria-live="polite"></p>
-<script type="module" src="./boot.js?v=links-20261214" onerror="document.querySelector('.load-error').hidden=false;document.querySelector('#site-loader').dataset.state='error';document.body.setAttribute('aria-busy','false')"></script>
+<script type="module" src="./boot.js?v=early-1" onerror="document.body.classList.remove('is-loading');document.getElementById('site-loader').hidden=true;document.body.classList.add('static-site')"></script>
 <script type="module" src="./research-illustrated.js?v=water-bird-20261205"></script>
 </body></html>

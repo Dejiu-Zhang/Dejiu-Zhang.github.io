@@ -5,13 +5,14 @@ import { RectAreaLightUniformsLib } from './vendor/RectAreaLightUniformsLib.js';
 const $ = (s) => document.querySelector(s);
 const clamp = (x,a,b) => Math.min(b,Math.max(a,x));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-import { profile, items, discArt } from './profile.js?v=links-20261214';
-import { initializeMotion } from './motion.js?v=links-20261214';
+import { renderChapters } from './chapters.js?v=early-1';
+import { items, discArt } from './profile.js?v=links-20261214';
+import { initializeMotion } from './motion.js?v=early-1';
 import { createBookReader } from './book-reader.js?v=links-20261214';
 import { works } from './works.js?v=twins-20261204';
 const root=$('#gallery');
 let entered=!document.body.classList.contains('is-loading');
-const opening={progress:0,phase:entered?'ready':'loading',start:0,resolve:null};
+const opening={progress:entered?1:0,phase:entered?'ready':'loading',start:0};
 const finePointer=matchMedia('(hover:hover) and (pointer:fine)');
 let galleryMouse=null;
 let renderer;
@@ -56,6 +57,8 @@ function wear(ctx,seed){
    ctx.stroke();}
   ctx.restore();
 }
+// Keep the painted label if an individual still fails to load.
+export const covers=[];
 function labelTexture(item,index){
   const c=canvas(),ctx=c.getContext('2d'),t=texture(c),art=discArt[item.id];
   const plain=()=>{ctx.fillStyle=item.color;ctx.fillRect(0,0,1024,1024);
@@ -69,7 +72,11 @@ function labelTexture(item,index){
   if(!art)return t;
   // Once the still arrives the face is redrawn: cover-fit, the preview's crop, an edge shade, then white type.
   const img=new Image();img.decoding='async';
+  img.fetchPriority=index<2?'high':'auto';
+  covers.push(new Promise(resolve=>{
+  img.onerror=()=>resolve();
   img.onload=()=>{
+   try {
    const f={pos:[.5,.5],scale:1,tx:0,ty:0,...art.frame},k=Math.max(1024/img.naturalWidth,1024/img.naturalHeight),w=img.naturalWidth*k,h=img.naturalHeight*k;
    const x=512+f.scale*((1024-w)*f.pos[0]+f.tx*1024-512),y=512+f.scale*((1024-h)*f.pos[1]+f.ty*1024-512);
    ctx.clearRect(0,0,1024,1024);ctx.filter='saturate(.9) contrast(.97) sepia(.07)';ctx.drawImage(img,x,y,w*f.scale,h*f.scale);ctx.filter='none';
@@ -81,8 +88,11 @@ function labelTexture(item,index){
    ctx.font='198px "Times New Roman"';ctx.fillText(String(index+1).padStart(2,'0'),512,862);
    ctx.font='15px Arial';ctx.letterSpacing='3px';ctx.fillText(art.title.toUpperCase()+'  /  0'+(index+1),512,935);
    ctx.shadowColor='transparent';wear(ctx,index);
-   t.needsUpdate=true;};
+   t.needsUpdate=true;
+   } finally { resolve(); }
+  };
   img.src=art.src;
+  }));
   return t;
 }
 const roughCanvas=canvas(512),rc=roughCanvas.getContext('2d'),rd=rc.createImageData(512,512);
@@ -112,8 +122,7 @@ const total=items.length,span=total+.7,intro=$('#intro');
 let width=0,height=0,mobile=false,position=0,current=0,hover=-1,lastTime=performance.now(),lastPosition=0,flow=0,down=null;
 const pointer=new THREE.Vector2(),raycaster=new THREE.Raycaster(),inverseGallery=gallery.quaternion.clone().invert();
 const smooth=t=>{t=clamp(t,0,1);return t*t*t*(t*(t*6-15)+10);};
-$('#chapters').innerHTML=items.map(item=>`<section id="${item.id}" class="chapter ${item.id}" aria-labelledby="title-${item.id}"><div class="chapter-label">${item.kicker}</div><div class="chapter-content"><h2 id="title-${item.id}" tabindex="-1">${item.heading}</h2><div class="section-copy">${item.body}</div></div></section>`).join('');
-$('#about .chapter-content').insertAdjacentHTML('afterbegin','<figure class="portrait"><img src="./assets/portrait.png" alt="Olivia Zhang traveling in Yunnan" width="600" height="750"><figcaption>Traveling in Yunnan · Photo by my friend Leyao</figcaption></figure>');
+if (!$('#chapters').children.length) $('#chapters').innerHTML=renderChapters();
 let smoothScroll=reduced.matches?null:new Lenis({lerp:.09,smoothWheel:true,syncTouch:false,autoRaf:false});
 const reader=createBookReader({stopScroll:()=>smoothScroll?.stop(),startScroll:()=>smoothScroll?.start(),reduced});
 const motionFrame=initializeMotion(reader);
@@ -146,7 +155,14 @@ function openSection(index,push=true){
 }
 function returnToIntro(index=0){if(!entered)return;reader.close(true);const wasReading=scrollY>intro.offsetHeight-height*.3;if(wasReading)beginFlight(index,'return');else clearFlight();navigate(index);history.pushState(null,'',location.pathname+location.search);}
 dockReturn.onclick=()=>returnToIntro(displayed);
-document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const i=items.findIndex(d=>'#'+d.id===a.getAttribute('href'));if(i>=0){e.preventDefault();openSection(i);}else if(a.getAttribute('href')==='#top'){e.preventDefault();returnToIntro();}});
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const i=items.findIndex(d=>'#'+d.id===a.getAttribute('href'));if(i>=0){
+  if(!entered)return; // The native anchor works while the gallery loads.
+  e.preventDefault();
+  if(a.closest('.quick-nav')){
+   history.pushState(null,'','#'+items[i].id);
+   restoreHash();
+  }else openSection(i);
+ }else if(a.getAttribute('href')==='#top'){e.preventDefault();returnToIntro();}});
 function hit(e){pointer.set(e.clientX/width*2-1,-e.clientY/height*2+1);scene.updateMatrixWorld();raycaster.setFromCamera(pointer,camera);return raycaster.intersectObjects(discs.filter(d=>d.group.visible).map(d=>d.pick),false)[0]?.object.userData.index??-1;}
 root.addEventListener('pointermove',e=>{if(e.target.closest('a,button')||flight)return;galleryMouse={clientX:e.clientX,clientY:e.clientY};hover=hit(e);root.style.cursor=hover>=0?'pointer':'default';if(down&&e.pointerType==='mouse'){const d=discs[down.i];if(d){d.spinY=(e.clientX-down.x)*.005;d.spinX=(e.clientY-down.y)*.005;}}});
 root.addEventListener('pointerdown',e=>{if(e.button!==0||flight||e.target.closest('a,button'))return;down={x:e.clientX,y:e.clientY,i:hit(e)};});
@@ -202,32 +218,38 @@ function endSwipe(){
 root.addEventListener('touchend',endSwipe);root.addEventListener('touchcancel',endSwipe);
 function render(now){
  requestAnimationFrame(render);smoothScroll?.raf(now);if(document.hidden){lastTime=now;return;}const dt=Math.min(.05,(now-lastTime)/1000);lastTime=now;
+ if(opening.phase==='unfolding'&&(reduced.matches||now-opening.start>=520||scrollY>0||flight||down)) opening.phase='ready';
+ if(opening.phase==='unfolding'){
+  const blend=smooth((now-opening.start)/300);
+  opening.progress=opening.from+(1-opening.from)*blend;
+ }else if(entered)opening.progress=1;
  const rect=root.getBoundingClientRect(),target=entered?clamp(scrollY/(intro.offsetHeight-height)*span,0,span):0;position+=(target-position)*(reduced.matches?1:1-Math.exp(-dt*9));current=clamp(Math.round(position),0,total-1);root.dataset.activeIndex=current;root.dataset.position=position.toFixed(3);
  const speed=(position-lastPosition)/Math.max(dt,.001);lastPosition=position;flow+=(speed-flow)*(1-Math.exp(-dt*7));const lean=reduced.matches?0:clamp(flow*.04,-.3,.3);
  gallery.visible=(!entered||rect.bottom>Math.max(110,height*.2))&&!reader.isOpen;gallery.position.y=(!entered?0:-rect.top/height)*(2*Math.tan(THREE.MathUtils.degToRad(20))*4.4);
  discs.forEach(d=>{const offset=d.index-position,distance=Math.abs(offset),angle=offset*.35;let x=Math.sin(angle)*5.52,y=0,z=2.4-2.4*Math.cos(angle),scale=1-Math.min(distance,2)*.09;if(mobile){const v=new THREE.Vector3(offset*2.3,-Math.min(distance,2.5),-Math.min(distance,2.5)*.5).applyQuaternion(inverseGallery);x=v.x;y=v.y;z=v.z;scale=1.5-Math.min(distance,2.5)*.32;}
   d.group.visible=!(flight&&flight.index===d.index);if(flight){const retreat=flight.kind==='open'?smooth(flight.p):1-smooth(flight.p);x+=(d.index<flight.index?-1:1)*retreat*7;scale*=1-retreat*.85;}
-  const fan=opening.phase==='unfolding'?(reduced.matches?1:smooth((now-opening.start)/1150)):(entered?1:0);
+  const presenting=opening.phase!=='ready';
+  const fan=opening.phase==='unfolding'?(reduced.matches?1:smooth((now-opening.start)/520)):(entered?1:0);
   const rise=reduced.matches?1:1-Math.pow(1-clamp(opening.progress,0,1),3);
   const turn=reduced.matches?1:1-Math.pow(1-clamp(opening.progress/.8,0,1),2.4);
-  if(!entered){
+  if(presenting){
    if(d.index===0){
     // Keep this very same disc on screen from the first frame through the handoff.
     const lift=new THREE.Vector3(0,-.7*(1-rise),-.5*(1-rise)).applyQuaternion(inverseGallery).divideScalar(gallery.scale.x);
     x+=lift.x;y+=lift.y;z+=lift.z;
     scale*=reduced.matches?1:(.32+.48*(1-Math.pow(1-clamp(rise/.5,0,1),2))+.2*fan);
    }else{
-    const spread=opening.phase==='unfolding'?(reduced.matches?1:smooth((now-opening.start-d.index*45)/950)):0;
+    const spread=opening.phase==='unfolding'?(reduced.matches?1:smooth((now-opening.start-d.index*20)/435)):0;
     d.group.visible=spread>0;x*=spread;y*=spread;z=z*spread-.12*(1-spread);
     scale*=spread;
    }
   }
   d.group.position.set(x,y,z);d.group.scale.setScalar(scale);
   d.hover+=((entered&&d.index===hover?1:0)-d.hover)*(1-Math.exp(-dt*10));
-  d.group.rotation.set(d.hover*.17*pointer.y,(!entered?fan:1)*(mobile?clamp(-offset,0,1)*Math.PI/3:-angle)+lean+d.hover*.17*pointer.x,-lean*.2);
+  d.group.rotation.set(d.hover*.17*pointer.y,fan*(mobile?clamp(-offset,0,1)*Math.PI/3:-angle)+lean+d.hover*.17*pointer.x,-lean*.2);
   if(!down||down.i!==d.index){d.spinX*=Math.exp(-dt*5);d.spinY*=Math.exp(-dt*5);}
-  d.spin.rotation.set(d.spinX,d.spinY+(!entered&&d.index===0?-Math.PI/2*(1-turn):0),!entered&&d.index===0?1.1*(1-turn)**2:0);
-  const ink=Math.max(entered&&finePointer.matches?d.hover:0,!entered&&d.index===0?1-fan:0);
+  d.spin.rotation.set(d.spinX,d.spinY+(presenting&&d.index===0?-Math.PI/2*(1-turn):0),presenting&&d.index===0?1.1*(1-turn)**2:0);
+  const ink=Math.max(entered&&finePointer.matches?d.hover:0,presenting&&d.index===0?1-fan:0);
   d.contour.rotation.copy(d.spin.rotation);d.contour.visible=ink>.005&&!flight;
   if(d.contour.visible)d.contour.children.forEach((line,j)=>{
    line.material.opacity=ink*.78;line.rotation.z=(reduced.matches?0:now*.00018)+j*1.9;
@@ -235,10 +257,6 @@ function render(now){
    for(let k=0;k<a.count;k++){const angle=k/(a.count-1)*Math.PI*(1.64+j*.08),r=1.055+j*.025+.012*Math.sin(angle*5+tick*.65+j)+.005*Math.sin(angle*11+tick+j);a.setXYZ(k,Math.cos(angle)*r,Math.sin(angle)*r,.014);}a.needsUpdate=true;
   });
  });
- if(opening.phase==='unfolding'&&(reduced.matches||now-opening.start>=1150)){
-  opening.phase='ready';entered=true;smoothScroll?.start();opening.resolve?.();opening.resolve=null;
-  if(location.hash)restoreHash();
- }
  root.dataset.introPhase=opening.phase;root.dataset.introProgress=opening.progress.toFixed(3);
  const active=items.map((item,i)=>({i,top:document.getElementById(item.id).getBoundingClientRect().top})).filter(s=>s.top<height*.53).at(-1)?.i;
  const wanted=active??current,pose=dockPose();if(!flight&&!swap&&wanted!==displayed)swap={to:wanted,start:now};
@@ -277,7 +295,7 @@ export async function prepareScene(){
  if(renderer.compileAsync)await renderer.compileAsync(scene,camera);else renderer.compile(scene,camera);
  renderer.render(scene,camera);
 }
-// Loading choreography is driven by decoded assets and a short minimum animation duration.
+// The opening moves with resource readiness. The fan-out never locks navigation.
 export function setLoadingProgress(progress){opening.progress=clamp(progress,0,1);}
 export function loadingAnchor(){
  scene.updateMatrixWorld();
@@ -290,7 +308,12 @@ export function loadingAnchor(){
  }
  return {x:cx,y:cy,rx,ry};
 }
-export function revealExperience(){
- opening.progress=1;opening.phase='unfolding';opening.start=performance.now();
- return new Promise(resolve=>{opening.resolve=resolve;});
+export function revealExperience(skip=false){
+ if(entered)return;
+ entered=true;
+ opening.from=opening.progress;
+ opening.phase=skip||reduced.matches?'ready':'unfolding';
+ opening.start=performance.now();
+ smoothScroll?.start();
+ if(location.hash)restoreHash();
 }

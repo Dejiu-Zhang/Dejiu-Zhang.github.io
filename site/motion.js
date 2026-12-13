@@ -4,21 +4,19 @@ const clamp = (v,a=0,b=1) => Math.max(a,Math.min(b,v));
 const ease = v => {v=clamp(v);return v*v*(3-2*v);};
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 import {works, coverMarkup} from './works.js?v=twins-20261204';
-import {initializeTimeline} from './timeline.js?v=compact-20260922';
+import {initializeTimeline} from './timeline.js?v=early-1';
 export function initializeMotion(reader){
  const timelineFrame=initializeTimeline();
  // A long editorial sentence emerges word by word, retaining natural line breaks.
  const about=$('#about .lead');about.classList.add('word-reveal');
  about.innerHTML=about.textContent.trim().split(/\s+/).map(w=>`<span>${w}</span>`).join(' ');
- $('#about .chapter-content').insertAdjacentHTML('beforeend','<figure class="campus-photo"><img src="./assets/memorial-glade.avif" alt="Doe Library and Memorial Glade at UC Berkeley" loading="lazy" width="1440" height="960"><figcaption>Berkeley, California</figcaption></figure>');
+ $('#about .chapter-content').insertAdjacentHTML('beforeend','<figure class="campus-photo"><img src="./assets/memorial-glade.avif" alt="Doe Library and Memorial Glade at UC Berkeley" decoding="async" fetchpriority="low" width="1440" height="960"><figcaption>Berkeley, California</figcaption></figure>');
  const pubs=$('#publications');
  pubs.querySelector('.section-copy').remove();
  pubs.querySelector('.chapter-content').prepend(Object.assign(document.createElement('div'),{className:'orbit',id:'paper-orbit'}));
  const orbit=$('#paper-orbit');
  orbit.setAttribute('aria-label','Rotating publications and projects. Select a book to explore.');
  orbit.innerHTML=`<div class="orbit-cards">${Array.from({length:works.length*2},(_,i)=>{const p=works[i%works.length];return `<button class="paper-cover ${p.color}" data-work="${p.id}" aria-haspopup="dialog" aria-label="Explore ${p.title} — ${p.type}" ${i>=works.length?'aria-hidden="true" tabindex="-1"':''}>${coverMarkup(p)}</button>`;}).join('')}</div><div class="orbit-caption"><h2 id="title-publications">Publications & Projects</h2><p>Papers, ideas & tools</p></div>`;
- const selected = works.filter(p=>['kdd-digital-twins','adolescent-twins-paper','hero-evaluation','congestion-pricing','nova'].includes(p.id));
- pubs.querySelector('.chapter-content').insertAdjacentHTML('beforeend',`<div class="selected-work"><div class="selected-work-heading"><h3>Selected work</h3><a href="https://scholar.google.com/citations?user=uGJCTdgAAAAJ" target="_blank" rel="noopener">Google Scholar</a></div>${selected.map(p=>`<article class="work-row"><div class="work-row-meta"><span>${p.year==='PROJECT'?'PROJECT':p.year}</span><span class="work-badge ${p.status==='Oral'?'oral':''}">${p.status}</span></div><div><h4><a href="${p.links[0].url}"${p.links[0].url.startsWith('http')?' target="_blank" rel="noopener"':''}>${p.title}</a></h4><p>${p.id==='kdd-digital-twins'?'Conference paper · ':p.id==='adolescent-twins-paper'?'Journal manuscript · ':''}${p.venue}</p></div></article>`).join('')}</div>`);
  const oldTitle=pubs.querySelector('.chapter-content > h2');if(oldTitle)oldTitle.remove();
  orbit.addEventListener('click',e=>{const card=e.target.closest('[data-work]');if(card)reader.open(card.dataset.work,card);});
  const contact=$('#contact');
@@ -52,7 +50,7 @@ export function initializeMotion(reader){
   const wantPhoto=photosNear<=near.length/2;
   const score=p=>{const d=Math.min(9,...picks.map((q,j)=>q===p?gap(i,j):9));return d*10+(wallPhotos.includes(p)===wantPhoto?1:0);};
   picks[i]=pool.reduce((best,p)=>score(p)>score(best)?p:best);});
- picks.forEach((p,i)=>{const el=els[i];if(wallPhotos.includes(p)){el.className='wall-poster campus-poster';el.innerHTML=`<img src="./assets/${p[0]}" alt="" loading="lazy"${p[2]?` style="object-position:${p[2]}"`:''}><span>${p[1]}</span>`;}else{el.className=`wall-poster ${p[0]}`;el.innerHTML=`<span class="poster-topic">${p[1]}</span><strong>${p[2]}</strong><span class="poster-note">${p[3]}</span>`;}});
+ picks.forEach((p,i)=>{const el=els[i];if(wallPhotos.includes(p)){el.className='wall-poster campus-poster';el.innerHTML=`<img src="./assets/${p[0]}" alt="" decoding="async" fetchpriority="low"${p[2]?` style="object-position:${p[2]}"`:''}><span>${p[1]}</span>`;}else{el.className=`wall-poster ${p[0]}`;el.innerHTML=`<span class="poster-topic">${p[1]}</span><strong>${p[2]}</strong><span class="poster-note">${p[3]}</span>`;}});
 
  const revealNodes=[...document.querySelectorAll('#about .body-copy,#about .profile-details,#about .inline-links,#research .entry,#research .lead')];
  revealNodes.forEach(n=>n.classList.add('scroll-reveal'));
@@ -67,6 +65,8 @@ export function initializeMotion(reader){
  stage.addEventListener('pointermove',e=>{if(!drag)return;wallTargetX=clamp(drag.fromX+e.clientX-drag.x,-innerWidth*.16,innerWidth*.16);wallTargetY=clamp(drag.fromY+e.clientY-drag.y,-innerHeight*.18,innerHeight*.18);});
  const release=()=>{drag=null;stage.classList.remove('dragging');};stage.addEventListener('pointerup',release);stage.addEventListener('pointercancel',release);
  return function animate(now,dt){
+  // Skip offscreen chapter layout and style work while browsing the discs.
+  if (document.getElementById('chapters').getBoundingClientRect().top > innerHeight + 100) return;
   timelineFrame();
   const vh=innerHeight,view=about.getBoundingClientRect();
   words.forEach((w,i)=>{const p=reduced.matches?1:ease((vh*.85-view.top-i*vh*.012)/(vh*.35));w.style.opacity=.16+.84*p;w.style.transform=`translateY(${(1-p)*12}px)`;});

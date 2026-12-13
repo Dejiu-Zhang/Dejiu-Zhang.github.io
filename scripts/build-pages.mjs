@@ -1,6 +1,8 @@
-import { cp, mkdir, rm, writeFile, access } from 'node:fs/promises';
+import { cp, mkdir, rm, writeFile, readFile, access } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
+
+import { renderChapters } from '../site/chapters.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const output = join(root, 'dist');
@@ -11,6 +13,12 @@ await access(join(root, 'public/cv.pdf'));
 await access(join(root, 'public/resources'));
 await rm(output, { recursive: true, force: true });
 await cp(join(root, 'site'), output, { recursive: true });
+// Serve working chapter links and publications before the 3D engine starts.
+const indexPath = join(output, 'index.html');
+const template = await readFile(indexPath, 'utf8');
+const marker = '<div id="chapters"></div>';
+if (!template.includes(marker)) throw new Error('Missing chapter container');
+await writeFile(indexPath, template.replace(marker, () => `<div id="chapters">${renderChapters()}</div>`));
 await cp(join(root, 'public/cv.pdf'), join(output, 'cv.pdf'));
 await cp(join(root, 'public/resources'), join(output, 'resources'), { recursive: true });
 await writeFile(join(output, '.nojekyll'), '');
