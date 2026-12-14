@@ -201,6 +201,7 @@ summary:focus-visible{outline:2px solid var(--memory-accent);outline-offset:6px}
 .research-update>span{display:block;font-size:10px;letter-spacing:.12em;color:#74776d;margin-bottom:7px}
 .research-update a{display:block;width:fit-content;margin-top:7px;text-underline-offset:4px}
 .selected-work{position:relative;max-width:1050px;margin:0 auto 70px;padding:0 28px}
+.orbit + .selected-work{margin-top:clamp(32px,4vw,56px)}
 .selected-work-heading{display:flex;justify-content:space-between;gap:20px;align-items:baseline;padding-bottom:22px}
 .selected-work-heading h3{font:400 32px/1.2 Georgia,serif;letter-spacing:-.025em}
 .selected-work-heading>a{font-size:12px;text-underline-offset:4px}
