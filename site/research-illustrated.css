@@ -12,7 +12,10 @@
 #research .research-topic a{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;}
 #research .topic-model{width:33%;}
 #research .topic-causal{width:27%;}
-#research .topic-health{width:49%;}
+/* Let drags in the empty part of the text column reach the bunny. */
+#research .topic-health{width:49%;pointer-events:none;}
+#research .topic-health h3{width:fit-content;max-width:100%;}
+#research .topic-health :is(h3,p>span,a){pointer-events:auto;}
 #research .topic-causal h3 span{position:relative;isolation:isolate;}
 #research .topic-causal h3 span::after{content:'';position:absolute;left:-3%;right:-6%;height:.23em;bottom:-.04em;border-radius:20px;background:#ffb6c5;transform:rotate(-2deg);z-index:-1;}
 #research .water-art{position:absolute;display:block;aspect-ratio:1;border:0;padding:0;margin:0;background:none;border-radius:0;box-shadow:none;transform:translate(-50%,-50%);transform-origin:center;z-index:1;user-select:none;-webkit-user-select:none;will-change:transform;}

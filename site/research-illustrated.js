@@ -55,11 +55,11 @@ function addResearch() {
  <span class="water-hint" aria-hidden="true">drag me</span>
  </div>
  <div class="research-bottom"><span>01—03</span><button type="button" class="water-reset" hidden>Reset</button><span>Scroll or play</span></div>
- <p id="water-instructions" class="sr-only">Drag the flower, sleeping cat, cherries or mushroom to move the floating thread. You can also focus an illustration and use the arrow keys. Press Home to reset that illustration, or use Reset to restore the scene.</p>`;
+ <p id="water-instructions" class="sr-only">Drag the flower, sleeping cat, cherries, mushroom or bunny to move the floating thread. You can also focus an illustration and use the arrow keys. Press Home to reset that illustration, or use Reset to restore the scene.</p>`;
  const stage=section.querySelector('.research-playground'),svg=section.querySelector('.research-thread');
- const draggable=['flower','cat','cherries','mushroom'];
  const names={flower:'blueflower',cat:'cat',cherries:'cherries',mushroom:'mushroom',bird:'bird',smallflower:'blueflower',tulip:'tulip',bunny:'bunny'};
- const labels={flower:'flower',cat:'sleeping cat',cherries:'cherries',mushroom:'mushroom'};
+ const labels={flower:'flower',cat:'sleeping cat',cherries:'cherries',mushroom:'mushroom',bunny:'bunny'};
+ const draggable=Object.keys(labels);
  const arts={};
  for(const [name,art] of Object.entries(names)){
    const el=document.createElement(draggable.includes(name)?'button':'span');el.className=`water-art art-${name}`;
