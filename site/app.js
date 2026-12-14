@@ -13,7 +13,7 @@ import { works } from './works.js?v=twins-20261204';
 const root=$('#gallery');
 let entered=!document.body.classList.contains('is-loading');
 // Treat the entrance as motion, independent of the navigation lock.
-const liftMs=1000, fanMs=800, staggerMs=55;
+const liftMs=1220, fanMs=980, staggerMs=67;
 const opening={elapsed:0,limit:.01,progress:entered?1:0,phase:entered?'ready':'loading'};
 const finePointer=matchMedia('(hover:hover) and (pointer:fine)');
 let galleryMouse=null;
