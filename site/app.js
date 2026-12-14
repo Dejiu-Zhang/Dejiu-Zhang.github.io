@@ -12,7 +12,9 @@ import { createBookReader } from './book-reader.js?v=links-20261214';
 import { works } from './works.js?v=twins-20261204';
 const root=$('#gallery');
 let entered=!document.body.classList.contains('is-loading');
-const opening={duration:650,progress:entered?1:0,phase:entered?'ready':'loading',start:0};
+// Treat the entrance as motion, independent of the navigation lock.
+const liftMs=1000, fanMs=800, staggerMs=55;
+const opening={elapsed:0,limit:.01,progress:entered?1:0,phase:entered?'ready':'loading'};
 const finePointer=matchMedia('(hover:hover) and (pointer:fine)');
 let galleryMouse=null;
 let renderer;
@@ -216,30 +218,42 @@ function endSwipe(){
  if(target>total-1)scrollToY(sectionY(0),false,1);else scrollToY(intro.offsetTop+clamp(target,0,total-1)*discStep(),false,.6);
 }
 root.addEventListener('touchend',endSwipe);root.addEventListener('touchcancel',endSwipe);
+function advanceOpening(dt){
+ if(opening.phase==='ready')return;
+ if(entered&&(reduced.matches||scrollY>0||flight||down)){
+  opening.phase='ready';
+  opening.progress=1;
+  return;
+ }
+ // Advance only on visible frames. A cached photo must not skip the rise.
+ const limit=entered?liftMs+fanMs:opening.limit*liftMs;
+ opening.elapsed=Math.min(limit,opening.elapsed+dt*1000);
+ opening.progress=Math.min(1,opening.elapsed/liftMs);
+ if(entered){
+  opening.phase=opening.elapsed>=liftMs+fanMs?'ready':opening.elapsed>=liftMs?'unfolding':'rising';
+ }
+}
 function render(now){
  requestAnimationFrame(render);smoothScroll?.raf(now);if(document.hidden){lastTime=now;return;}const dt=Math.min(.05,(now-lastTime)/1000);lastTime=now;
- if(opening.phase==='unfolding'&&(reduced.matches||now-opening.start>=opening.duration||scrollY>0||flight||down)) opening.phase='ready';
- if(opening.phase==='unfolding'){
-  const blend=smooth((now-opening.start)/375);
-  opening.progress=opening.from+(1-opening.from)*blend;
- }else if(entered)opening.progress=1;
+ advanceOpening(dt);
+ const presenting=opening.phase!=='ready';
+ const fanTime=opening.elapsed-liftMs;
+ const fan=presenting?smooth(fanTime/fanMs):1;
+ const rise=smooth(opening.progress);
+ const discTurn=smooth((opening.progress-.08)/.92);
  const rect=root.getBoundingClientRect(),target=entered?clamp(scrollY/(intro.offsetHeight-height)*span,0,span):0;position+=(target-position)*(reduced.matches?1:1-Math.exp(-dt*9));current=clamp(Math.round(position),0,total-1);root.dataset.activeIndex=current;root.dataset.position=position.toFixed(3);
  const speed=(position-lastPosition)/Math.max(dt,.001);lastPosition=position;flow+=(speed-flow)*(1-Math.exp(-dt*7));const lean=reduced.matches?0:clamp(flow*.04,-.3,.3);
  gallery.visible=(!entered||rect.bottom>Math.max(110,height*.2))&&!reader.isOpen;gallery.position.y=(!entered?0:-rect.top/height)*(2*Math.tan(THREE.MathUtils.degToRad(20))*4.4);
  discs.forEach(d=>{const offset=d.index-position,distance=Math.abs(offset),angle=offset*.35;let x=Math.sin(angle)*5.52,y=0,z=2.4-2.4*Math.cos(angle),scale=1-Math.min(distance,2)*.09;if(mobile){const v=new THREE.Vector3(offset*2.3,-Math.min(distance,2.5),-Math.min(distance,2.5)*.5).applyQuaternion(inverseGallery);x=v.x;y=v.y;z=v.z;scale=1.5-Math.min(distance,2.5)*.32;}
   d.group.visible=!(flight&&flight.index===d.index);if(flight){const retreat=flight.kind==='open'?smooth(flight.p):1-smooth(flight.p);x+=(d.index<flight.index?-1:1)*retreat*7;scale*=1-retreat*.85;}
-  const presenting=opening.phase!=='ready';
-  const fan=opening.phase==='unfolding'?(reduced.matches?1:smooth((now-opening.start)/opening.duration)):(entered?1:0);
-  const rise=reduced.matches?1:1-Math.pow(1-clamp(opening.progress,0,1),3);
-  const turn=reduced.matches?1:1-Math.pow(1-clamp(opening.progress/.8,0,1),2.4);
   if(presenting){
    if(d.index===0){
     // Keep this very same disc on screen from the first frame through the handoff.
     const lift=new THREE.Vector3(0,-.7*(1-rise),-.5*(1-rise)).applyQuaternion(inverseGallery).divideScalar(gallery.scale.x);
     x+=lift.x;y+=lift.y;z+=lift.z;
-    scale*=reduced.matches?1:(.32+.48*(1-Math.pow(1-clamp(rise/.5,0,1),2))+.2*fan);
+    scale*=.32+.48*rise+.2*fan;
    }else{
-    const spread=opening.phase==='unfolding'?(reduced.matches?1:smooth((now-opening.start-d.index*25)/545)):0;
+    const spread=smooth((fanTime-(d.index-1)*staggerMs)/(fanMs-(total-2)*staggerMs));
     d.group.visible=spread>0;x*=spread;y*=spread;z=z*spread-.12*(1-spread);
     scale*=spread;
    }
@@ -248,7 +262,7 @@ function render(now){
   d.hover+=((entered&&d.index===hover?1:0)-d.hover)*(1-Math.exp(-dt*10));
   d.group.rotation.set(d.hover*.17*pointer.y,fan*(mobile?clamp(-offset,0,1)*Math.PI/3:-angle)+lean+d.hover*.17*pointer.x,-lean*.2);
   if(!down||down.i!==d.index){d.spinX*=Math.exp(-dt*5);d.spinY*=Math.exp(-dt*5);}
-  d.spin.rotation.set(d.spinX,d.spinY+(presenting&&d.index===0?-Math.PI/2*(1-turn):0),presenting&&d.index===0?1.1*(1-turn)**2:0);
+  d.spin.rotation.set(d.spinX,d.spinY+(presenting&&d.index===0?-Math.PI/2*(1-discTurn):0),presenting&&d.index===0?1.1*(1-discTurn)**2:0);
   const ink=Math.max(entered&&finePointer.matches?d.hover:0,presenting&&d.index===0?1-fan:0);
   d.contour.rotation.copy(d.spin.rotation);d.contour.visible=ink>.005&&!flight;
   if(d.contour.visible)d.contour.children.forEach((line,j)=>{
@@ -296,7 +310,10 @@ export async function prepareScene(){
  renderer.render(scene,camera);
 }
 // The opening moves with resource readiness. The fan-out never locks navigation.
-export function setLoadingProgress(progress){opening.progress=clamp(progress,0,1);}
+export function openingProgress(loaded){
+ opening.limit=clamp(loaded,0,1);
+ return opening.progress;
+}
 export function loadingAnchor(){
  scene.updateMatrixWorld();
  const disc=discs[0],center=disc.group.localToWorld(new THREE.Vector3()).project(camera);
@@ -311,9 +328,8 @@ export function loadingAnchor(){
 export function revealExperience(skip=false){
  if(entered)return;
  entered=true;
- opening.from=opening.progress;
- opening.phase=skip||reduced.matches?'ready':'unfolding';
- opening.start=performance.now();
+ opening.phase=skip||reduced.matches?'ready':'rising';
+ if(opening.phase==='ready')opening.progress=1;
  smoothScroll?.start();
  if(location.hash)restoreHash();
 }

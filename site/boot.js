@@ -4,7 +4,7 @@ const counter=loader.querySelector('.load-counter');
 const cells=[...counter.querySelectorAll('.load-cell')];
 const dock=document.querySelector('#dock-return');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let target=.01,shown=.01,app,frame,last=performance.now(),done=loader.hidden;
+let target=.01,app,frame,done=loader.hidden;
 let visibleValue=1;
 function roll(value){
  if(value===visibleValue)return;
@@ -15,17 +15,19 @@ function roll(value){
   const drum=cell.querySelector('.load-drum');
   drum.replaceChildren(...[old[i],next[i]].map(d=>{const span=document.createElement('span');span.textContent=d;return span;}));
   drum.getAnimations().forEach(a=>a.cancel());
-  drum.animate([{transform:'translateY(0)'},{transform:'translateY(-1em)'}],{duration:reduced.matches?0:150,delay:reduced.matches?0:(2-i)*10,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'});
+  drum.animate([{transform:'translateY(0)'},{transform:'translateY(-1em)'}],{duration:reduced.matches?0:235,delay:reduced.matches?0:(2-i)*16,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'});
  });
 }
-function paint(now){
- const dt=Math.min(.05,(now-last)/1000);last=now;
- shown=reduced.matches?target:shown+(target-shown)*(1-Math.exp(-dt*19));
- const value=Math.floor(shown*100);
+function paint(){
+ const shown=app?app.openingProgress(target):.01;
+ if(done&&(reduced.matches||scrollY>0||location.hash&&location.hash!=='#top')){
+  loader.hidden=true;
+  return;
+ }
+ const value=Math.max(1,Math.floor(shown*100));
  loader.dataset.progress=value;
  counter.setAttribute('aria-valuenow',value);
- roll(value>=76?76:value>=48?48:value>=24?24:1);
- app?.setLoadingProgress(shown);
+ roll(value===100?100:value>=76?76:value>=48?48:value>=24?24:1);
  if(app){
   const anchor=app.loadingAnchor(),size=parseFloat(getComputedStyle(counter).fontSize),theta=reduced.matches?Math.PI:shown*Math.PI;
   const margin=size*.65,w=counter.offsetWidth/2;
@@ -34,11 +36,14 @@ function paint(now){
   counter.style.left=`${Math.max(18+w,Math.min(innerWidth-18-w,x))}px`;
   counter.style.top=`${Math.max(90,Math.min(innerHeight-size*.65-15,y))}px`;
  }
- frame=requestAnimationFrame(paint);
+ if(done&&value===100){
+  loader.classList.add('is-finished');
+  setTimeout(()=>{loader.hidden=true;},400);
+ }else frame=requestAnimationFrame(paint);
 }
 
+// Unlock the site as soon as the scene is usable, even during the entrance.
 function finish(skip=false){
- cancelAnimationFrame(frame);
  done=true;
  document.body.classList.remove('is-loading');
  if(app){
@@ -46,14 +51,9 @@ function finish(skip=false){
   dock.disabled=false;
  }
  loader.dataset.state='ready';
- loader.dataset.progress=100;
- counter.setAttribute('aria-valuenow',100);
- if(skip||reduced.matches)loader.hidden=true;
- else{
-  roll(100);
-  loader.classList.add('is-finished');
-  // Only the overlay fades. Scrolling and the gallery are already live.
-  setTimeout(()=>{loader.hidden=true;},400);
+ if(skip||reduced.matches){
+  cancelAnimationFrame(frame);
+  loader.hidden=true;
  }
 }
 
